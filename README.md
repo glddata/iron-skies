@@ -21,4 +21,6 @@ On a phone, turn to landscape and use the on-screen controls. Gamepads are suppo
 
 **Pilot tip**. Fly close to incoming rounds to capture them. Roll with an enemy in your sights to return fire.
 
-Version 25. This repository contains the playable build with embedded audio. Requires a WebGL 2 browser.
+**V26 Combat Flow**. Pick Arcade, Veteran or Ace in the hangar. New sorties include swarms, charging Lancers, artillery, Hunters, armoured Bulwarks and Suppressors. Break shield relays and dodge phased boss attacks. Overdrive lasts eight seconds. Both missions are available immediately.
+
+Version 26. This repository contains the playable build with embedded audio. Requires a WebGL 2 browser.
