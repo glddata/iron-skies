@@ -1,8 +1,12 @@
-# IRON SKIES · Operation Dustfall
+# IRON SKIES · Dustfall and Black Tide
 
 **[▶ Play IRON SKIES in your browser](https://glddata.github.io/iron-skies/)**
 
-Intercept the weapons train, duel Rook and take on the Iron Warden. Start with **Deploy Fighter**. New pilots get a short training flight.
+**01 / Dustfall**. Intercept the weapons train, duel Rook and take on the Iron Warden. New pilots get a short training flight.
+
+**02 / Black Tide**. Skim the waves until you hear two clicks. Lock a waterline target and fire a missile when the cyan skip arc appears for double damage. Climb above low broadsides and dive under high flak.
+
+Take the pump route to extend Leviathan’s opening by two seconds per cycle, or destroy the radar to remove the first reinforcement flight. Break either bow gun, then fire into the exposed intake.
 
 | Action | Keyboard and mouse |
 | --- | --- |
@@ -17,4 +21,4 @@ On a phone, turn to landscape and use the on-screen controls. Gamepads are suppo
 
 **Pilot tip**. Fly close to incoming rounds to capture them. Roll with an enemy in your sights to return fire.
 
-Version 24.2. This repository contains the playable build with embedded audio. Requires a WebGL 2 browser.
+Version 25. This repository contains the playable build with embedded audio. Requires a WebGL 2 browser.
