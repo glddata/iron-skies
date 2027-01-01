@@ -2,13 +2,24 @@
 Browser-based on-rails combat prototype (Three.js, TypeScript, Vite).
 
 ## Architecture
-- `src/main.ts`: flight simulation, aiming, enemy waves, gates, tutorial and rendering integration.
+- `src/main.ts`: scene setup, runtime state ownership, typed live bindings, input event wiring and animation-loop orchestration.
+- `src/runtime-input.ts`: aiming, gamepad polling and joystick movement.
+- `src/runtime-frame.ts`: flight and collision simulation, scenery and visual update.
+- `src/runtime-combat.ts`: weapons, hits, shield interactions and combat rewards.
+- `src/runtime-encounters.ts`: enemy waves, attack patterns, train and rival encounters.
+- `src/runtime-state.ts`: mission setup, reset, pause and finish transitions.
+- `src/runtime-route.ts`: upgrade gates and tutorial progression.
+- `src/runtime-breakneck.ts`: chase encounters and scenery.
+- `src/runtime-naval.ts`: fleet, stations and naval encounters.
+- `src/runtime-hud.ts`: HUD, targeting and mission feedback.
 - `src/visuals.ts`: procedural twilight sky, flight ribbons, instanced spark/fireball pool and camera impulses.
 - `src/feedback.ts`: lightweight canvas instrument gauges, hit markers, energy transfers, shockwaves.
 - `src/audio.ts`: Web Audio engine/wind synthesis, arcade SFX, music mixing and ducking/low-pass.
 - `src/style.css`, `index.html`: HUD, menu, targeting and training hints.
 - `src/combat.ts`, `src/routes.ts`, `src/tutorial.ts`: testable game rules.
 - `public/audio/flight-theme.ogg`: original generated instrumental, edited with a short crossfade loop.
+
+The runtime modules receive narrow typed views of the state owned by `main.ts`. Live bindings preserve the original update and initialisation order; callbacks delegate between modules without duplicating simulation state.
 
 ## Development
 `npm install`, `npm run check`, `node --test tests/*.test.mjs`, `npm run build`.
