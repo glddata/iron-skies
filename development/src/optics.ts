@@ -1,5 +1,5 @@
 // All passes work in scene-linear light until the last colour conversion.
-const reconstruction=`
+const reconstruction = `
  varying vec2 v;
  uniform sampler2D zTex,image;
  uniform mat4 invP;
@@ -13,7 +13,7 @@ const reconstruction=`
 
 // Meter a grid in log luminance on the GPU. Cap the contribution of
 // cannon flashes and the solar disc. Brightness adapts faster on exit.
-export const meter=`
+export const meter = `
  varying vec2 v;
  uniform sampler2D image,previous;
  uniform float dt;
@@ -32,7 +32,9 @@ export const meter=`
 
 // Quarter-size shadowed dust volume. March in the moving canyon's frame,
 // dithering sample positions rather than shifting the sun on camera roll.
-export const shafts=reconstruction+`
+export const shafts =
+  reconstruction +
+  `
  #include <packing>
  uniform sampler2D atlas,dust;
  uniform mat4 shadowX,world;
@@ -68,7 +70,9 @@ export const shafts=reconstruction+`
 
 // Half-size screen-space ambient occlusion. Reconstruct the surface normal
 // from the less discontinuous neighbour on each axis to avoid silhouette halos.
-export const contacts=reconstruction+`
+export const contacts =
+  reconstruction +
+  `
  void main(){
   // Half-resolution pixel centres can fall exactly between depth texels.
   // Snap both the reconstruction ray and sample to the same source pixel.
@@ -97,7 +101,9 @@ export const contacts=reconstruction+`
   gl_FragColor=vec4(bloom/12.,ao);
  }`;
 
-export const resolve=reconstruction+`
+export const resolve =
+  reconstruction +
+  `
  uniform sampler2D fogTex,fx,adapt;
  uniform vec4 jets[2];
  uniform float heat,clock;

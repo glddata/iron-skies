@@ -1,6 +1,6 @@
 import * as T from 'three';
-const shared=`uniform sampler2D cloud;uniform float phase,drift,flash;uniform vec3 pilot;varying vec3 P;`;
-const sky=`
+const shared = `uniform sampler2D cloud;uniform float phase,drift,flash;uniform vec3 pilot;varying vec3 P;`;
+const sky = `
 void main(){
  vec3 d=normalize(P-cameraPosition);
  float y=max(0.,d.y);
@@ -21,7 +21,7 @@ void main(){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
-const sea=`uniform vec3 ship;uniform float skim;
+const sea = `uniform vec3 ship;uniform float skim;
 void main(){
  vec2 q=P.xz-vec2(0.,drift);
  vec2 a=texture2D(cloud,q*vec2(.018,.052)+phase*.008).rg;
@@ -58,42 +58,99 @@ void main(){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
-export class Ocean extends T.Group{
- u;rain:T.LineSegments;burst:T.Points;sky:T.Mesh;
- constructor(cloud:T.Texture,mobile:boolean){
-  super();
-  const u=this.u={cloud:{value:cloud},phase:{value:0},drift:{value:0},flash:{value:0},pilot:{value:new T.Vector3()},ship:{value:new T.Vector3()},skim:{value:0}};
-  const shader=(code:string,frag:string)=>new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:shared+'void main(){vec3 p=position;'+code+' P=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}',fragmentShader:shared+frag});
-  this.sky=new T.Mesh(new T.SphereGeometry(610,32,20),shader('',sky));(this.sky.material as T.Material).depthWrite=false;this.sky.renderOrder=-999;this.add(this.sky);
-  const grid=new T.PlaneGeometry(1,1,mobile?138:206,mobile?156:238);
-  const water=new T.Mesh(grid,shader(`
+export class Ocean extends T.Group {
+  u;
+  rain: T.LineSegments;
+  burst: T.Points;
+  sky: T.Mesh;
+  constructor(cloud: T.Texture, mobile: boolean) {
+    super();
+    const u = (this.u = {
+      cloud: { value: cloud },
+      phase: { value: 0 },
+      drift: { value: 0 },
+      flash: { value: 0 },
+      pilot: { value: new T.Vector3() },
+      ship: { value: new T.Vector3() },
+      skim: { value: 0 },
+    });
+    const shader = (code: string, frag: string) =>
+      new T.ShaderMaterial({
+        uniforms: u,
+        side: T.DoubleSide,
+        vertexShader:
+          shared +
+          'void main(){vec3 p=position;' +
+          code +
+          ' P=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}',
+        fragmentShader: shared + frag,
+      });
+    this.sky = new T.Mesh(new T.SphereGeometry(610, 32, 20), shader('', sky));
+    (this.sky.material as T.Material).depthWrite = false;
+    this.sky.renderOrder = -999;
+    this.add(this.sky);
+    const grid = new T.PlaneGeometry(1, 1, mobile ? 138 : 206, mobile ? 156 : 238);
+    const water = new T.Mesh(
+      grid,
+      shader(
+        `
    float k=uv.y;
    p.z=30.-85.*k-310.*pow(k,5.);
    float x=uv.x-.5;p.x=x*(108.+k*k*205.+x*x*(380.+3200.*k*k));
    vec2 r=p.xz-vec2(0.,drift);
    p.y=.34*sin(.44*r.y+.18*r.x+phase)+.31*sin(.81*r.x-.63*r.y+1.2*phase)+.15*sin(1.72*r.y+.91*r.x+phase*2.);
    p.y*=.6+smoothstep(7.,52.,-p.z);
-  `,sea));water.frustumCulled=false;this.add(water);
-  const drops=[],spray=[];
-  for(let i=0;i<(mobile?440:900);i++){
-   const x=Math.random()*96-48,y=Math.random()*46,z=16-Math.random()*110;
-   drops.push(x,y,z,x+.18,y-.97,z+.55);
-   const t=Math.random()*12;
-   spray.push((i%2?-1:1)*(2.3+t*.53+Math.random()*1.3),Math.random()*Math.sqrt(t)*.78,t);
+  `,
+        sea,
+      ),
+    );
+    water.frustumCulled = false;
+    this.add(water);
+    const drops = [],
+      spray = [];
+    for (let i = 0; i < (mobile ? 440 : 900); i++) {
+      const x = Math.random() * 96 - 48,
+        y = Math.random() * 46,
+        z = 16 - Math.random() * 110;
+      drops.push(x, y, z, x + 0.18, y - 0.97, z + 0.55);
+      const t = Math.random() * 12;
+      spray.push(
+        (i % 2 ? -1 : 1) * (2.3 + t * 0.53 + Math.random() * 1.3),
+        Math.random() * Math.sqrt(t) * 0.78,
+        t,
+      );
+    }
+    const geo = (a: number[]) =>
+      new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(a, 3));
+    this.rain = new T.LineSegments(
+      geo(drops),
+      new T.LineBasicMaterial({
+        color: 0xc9e9ff,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false,
+      }),
+    );
+    this.burst = new T.Points(
+      geo(spray),
+      new T.PointsMaterial({ size: 0.105, color: 0xeefcff, transparent: true, depthWrite: false }),
+    );
+    this.add(this.rain, this.burst);
   }
-  const geo=(a:number[])=>new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(a,3));
-  this.rain=new T.LineSegments(geo(drops),new T.LineBasicMaterial({color:0xc9e9ff,transparent:true,opacity:.18,depthWrite:false}));
-  this.burst=new T.Points(geo(spray),new T.PointsMaterial({size:.105,color:0xeefcff,transparent:true,depthWrite:false}));
-  this.add(this.rain,this.burst);
- }
- step(dt:number,speed:number,p:T.Vector3,storm:boolean,quiet:boolean){
-  const u=this.u,t=u.phase.value+=dt;u.drift.value+=dt*speed;u.pilot.value.copy(p);
-  u.skim.value=1-T.MathUtils.smoothstep(p.y,2.8,4.4);
-  const cycle=t%8.7;
-  u.flash.value=quiet?0:(storm?1:.3)*Math.exp(-cycle*5)*(.7+.3*Math.cos(cycle*34));
-  this.rain.position.y=-(t*27%22);this.rain.position.z=t*34%14;
-  (this.rain.material as T.LineBasicMaterial).opacity=storm?.25:.09;
-  this.burst.position.set(p.x,0,t*19%1);
-  (this.burst.material as T.PointsMaterial).opacity=u.skim.value*.76;
- }
+  step(dt: number, speed: number, p: T.Vector3, storm: boolean, quiet: boolean) {
+    const u = this.u,
+      t = (u.phase.value += dt);
+    u.drift.value += dt * speed;
+    u.pilot.value.copy(p);
+    u.skim.value = 1 - T.MathUtils.smoothstep(p.y, 2.8, 4.4);
+    const cycle = t % 8.7;
+    u.flash.value = quiet
+      ? 0
+      : (storm ? 1 : 0.3) * Math.exp(-cycle * 5) * (0.7 + 0.3 * Math.cos(cycle * 34));
+    this.rain.position.y = -((t * 27) % 22);
+    this.rain.position.z = (t * 34) % 14;
+    (this.rain.material as T.LineBasicMaterial).opacity = storm ? 0.25 : 0.09;
+    this.burst.position.set(p.x, 0, (t * 19) % 1);
+    (this.burst.material as T.PointsMaterial).opacity = u.skim.value * 0.76;
+  }
 }

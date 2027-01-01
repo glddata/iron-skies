@@ -2,16 +2,19 @@ import * as T from 'three';
 
 // A rolling shell of soot masks the bright centre as the pressure drops.
 // Fixed pool, one shared shader and one draw call for all active detonations.
-export class Fireballs{
- private slots=Array.from({length:20},()=>({p:new T.Vector3(),life:0,size:1}));
- private batch:T.InstancedMesh;
- private age=new T.InstancedBufferAttribute(new Float32Array(20),1);
- private dummy=new T.Object3D();
- private cursor=0;
- constructor(scene:T.Scene){
-  const plane=new T.PlaneGeometry(2,2);plane.setAttribute('age',this.age);
-  const material=new T.ShaderMaterial({transparent:true,depthWrite:false,
-   vertexShader:`
+export class Fireballs {
+  private slots = Array.from({ length: 20 }, () => ({ p: new T.Vector3(), life: 0, size: 1 }));
+  private batch: T.InstancedMesh;
+  private age = new T.InstancedBufferAttribute(new Float32Array(20), 1);
+  private dummy = new T.Object3D();
+  private cursor = 0;
+  constructor(scene: T.Scene) {
+    const plane = new T.PlaneGeometry(2, 2);
+    plane.setAttribute('age', this.age);
+    const material = new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `
     attribute float age;
     varying float t;
     varying vec2 q;
@@ -21,7 +24,7 @@ export class Fireballs{
      centre.xy+=q*instanceMatrix[0].x;
      gl_Position=projectionMatrix*centre;
     }`,
-   fragmentShader:`
+      fragmentShader: `
     varying vec2 q;
     varying float t;
     float hash(vec2 p){
@@ -48,30 +51,47 @@ export class Fireballs{
      gl_FragColor=vec4(c,a*.93);
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
-    }`
-  });
-  this.batch=new T.InstancedMesh(plane,material,this.slots.length);
-  this.batch.count=0;this.batch.frustumCulled=false;this.batch.renderOrder=2;
-  this.batch.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(this.batch);
- }
- ignite(p:T.Vector3,size:number){
-  const b=this.slots[this.cursor++%this.slots.length];
-  b.p.copy(p);b.p.z+=size*.54;b.size=size;b.life=1;
- }
- reset(){for(const b of this.slots)b.life=0;this.batch.count=0;}
- update(dt:number,speed:number){
-  let n=0;
-  for(const b of this.slots){
-   if(b.life<=0)continue;
-   b.life-=dt/(.36+b.size*.045);
-   b.p.y+=dt*b.size*.66;b.p.z+=dt*speed;
-   if(b.life<=0||b.p.z>6){b.life=0;continue;}
-   this.dummy.position.copy(b.p);
-   this.dummy.scale.setScalar(b.size*(1-.84*b.life**5));
-   this.dummy.updateMatrix();this.batch.setMatrixAt(n,this.dummy.matrix);
-   this.age.setX(n++,1-b.life);
+    }`,
+    });
+    this.batch = new T.InstancedMesh(plane, material, this.slots.length);
+    this.batch.count = 0;
+    this.batch.frustumCulled = false;
+    this.batch.renderOrder = 2;
+    this.batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    scene.add(this.batch);
   }
-  this.batch.count=n;
-  if(n){this.batch.instanceMatrix.needsUpdate=true;this.age.needsUpdate=true;}
- }
+  ignite(p: T.Vector3, size: number) {
+    const b = this.slots[this.cursor++ % this.slots.length];
+    b.p.copy(p);
+    b.p.z += size * 0.54;
+    b.size = size;
+    b.life = 1;
+  }
+  reset() {
+    for (const b of this.slots) b.life = 0;
+    this.batch.count = 0;
+  }
+  update(dt: number, speed: number) {
+    let n = 0;
+    for (const b of this.slots) {
+      if (b.life <= 0) continue;
+      b.life -= dt / (0.36 + b.size * 0.045);
+      b.p.y += dt * b.size * 0.66;
+      b.p.z += dt * speed;
+      if (b.life <= 0 || b.p.z > 6) {
+        b.life = 0;
+        continue;
+      }
+      this.dummy.position.copy(b.p);
+      this.dummy.scale.setScalar(b.size * (1 - 0.84 * b.life ** 5));
+      this.dummy.updateMatrix();
+      this.batch.setMatrixAt(n, this.dummy.matrix);
+      this.age.setX(n++, 1 - b.life);
+    }
+    this.batch.count = n;
+    if (n) {
+      this.batch.instanceMatrix.needsUpdate = true;
+      this.age.needsUpdate = true;
+    }
+  }
 }

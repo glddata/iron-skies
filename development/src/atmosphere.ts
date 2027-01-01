@@ -1,29 +1,50 @@
 import * as T from 'three';
 
 // A tileable cloud field with the slope towards the sun baked into the green channel.
-export function cloudMap(){
- const n=512, field=new Float32Array(n*n),data=new Uint8Array(n*n*4);
- let seed=873;
- const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- for(let size=4,amp=.48;size<=n;size*=2,amp*=.54){
-  const grid=Float32Array.from({length:size*size},random);
-  const read=(x:number,y:number)=>grid[(x&(size-1))+size*(y&(size-1))];
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-   const u=x*size/n,v=y*size/n,i=Math.floor(u),j=Math.floor(v);
-   const a=T.MathUtils.smoothstep(u-i,0,1),b=T.MathUtils.smoothstep(v-j,0,1);
-   field[x+y*n]+=amp*T.MathUtils.lerp(T.MathUtils.lerp(read(i,j),read(i+1,j),a),T.MathUtils.lerp(read(i,j+1),read(i+1,j+1),a),b);
+export function cloudMap() {
+  const n = 512,
+    field = new Float32Array(n * n),
+    data = new Uint8Array(n * n * 4);
+  let seed = 873;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let size = 4, amp = 0.48; size <= n; size *= 2, amp *= 0.54) {
+    const grid = Float32Array.from({ length: size * size }, random);
+    const read = (x: number, y: number) => grid[(x & (size - 1)) + size * (y & (size - 1))];
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const u = (x * size) / n,
+          v = (y * size) / n,
+          i = Math.floor(u),
+          j = Math.floor(v);
+        const a = T.MathUtils.smoothstep(u - i, 0, 1),
+          b = T.MathUtils.smoothstep(v - j, 0, 1);
+        field[x + y * n] +=
+          amp *
+          T.MathUtils.lerp(
+            T.MathUtils.lerp(read(i, j), read(i + 1, j), a),
+            T.MathUtils.lerp(read(i, j + 1), read(i + 1, j + 1), a),
+            b,
+          );
+      }
   }
- }
- for(let i=0;i<field.length;i++){
-  const a=field[i],b=field[(i+field.length-2*n-3)%field.length];
-  data[i*4]=Math.min(255,a*255);data[i*4+1]=T.MathUtils.clamp(126+(a-b)*1050,0,255);data[i*4+3]=255;
- }
- const tex=new T.DataTexture(data,n,n);tex.wrapS=tex.wrapT=T.RepeatWrapping;
- tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;
+  for (let i = 0; i < field.length; i++) {
+    const a = field[i],
+      b = field[(i + field.length - 2 * n - 3) % field.length];
+    data[i * 4] = Math.min(255, a * 255);
+    data[i * 4 + 1] = T.MathUtils.clamp(126 + (a - b) * 1050, 0, 255);
+    data[i * 4 + 3] = 255;
+  }
+  const tex = new T.DataTexture(data, n, n);
+  tex.wrapS = tex.wrapT = T.RepeatWrapping;
+  tex.magFilter = T.LinearFilter;
+  tex.minFilter = T.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
 }
 
-export const skyTime={value:0};
-export const skyFragment=`
+export const skyTime = { value: 0 };
+export const skyFragment = `
  uniform sampler2D clouds;
  uniform float skyTime;
  varying vec3 vDirection;
