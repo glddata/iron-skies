@@ -1,0 +1,4 @@
+setState('menu');player.visible=false;hangarFighter.visible=true;hangarFighter.rotation.set(0,0,0);hangarFighter.scale.setScalar(1);hangarFighter.position.set(0,10,-12);
+camera.fov=38;camera.updateProjectionMatrix();
+for(const [name,x,y,z] of [['aft',3,5.6,10.7],['bow',-6,3.9,-11],['plan',0,15,2],['profile',11,2,2]]){
+camera.position.set(x,10+y,-12+z);camera.lookAt(0,10.1,-12.65);camera.updateMatrixWorld();twilight.update(camera,routePalette);lighting.draw(scene);saveFrame(name);}

@@ -26,3 +26,21 @@ On a phone, turn to landscape and use the on-screen controls. Gamepads are suppo
 **02.5 / Breakneck (V28).** Keep a fleeing carrier on radar, using combat, overdrive and thrust gates. Thread moving bulkheads or ram them with a charged shield. Interception opens at 75% course progress; dodge defensive fire and enter the tracking ring before it escapes.
 
 Version 28. This repository contains the playable build and audio asset. Requires a WebGL 2 browser.
+
+
+## Complete development source
+
+The unminified TypeScript project, all automated tests, build configuration, design notes and review tools are in [`development/`](development/). Start with [`development/src/main.ts`](development/src/main.ts), [`development/src/breakneck.ts`](development/src/breakneck.ts) and [`development/README.md`](development/README.md).
+
+To run or review locally:
+
+```sh
+cd development
+npm ci
+npm run check
+node --test tests/*.test.mjs
+npm run build
+npx vite
+```
+
+The files in the repository root are the production build used by GitHub Pages. The development project matches V28. The private hosting configuration is intentionally excluded.

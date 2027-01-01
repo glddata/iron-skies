@@ -1,0 +1,70 @@
+// Run the actual flight/combat/scenery update loop at fixed time steps.
+// Aim & movement use the normal gamepad input path. No resources or health are set after launch.
+const pilot={axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+Object.defineProperty(navigator,'getGamepads',{value:()=>[pilot],configurable:true});
+const setting=(i:number,value:boolean)=>{pilot.buttons[i].pressed=value;pilot.buttons[i].value=value?1:0};
+const captures=process.env.CHASE_CAPTURE==='1';
+const profiles=process.env.CHASE_PROFILE?[process.env.CHASE_PROFILE]:['idle','boost-only','cannon-only','ordinary','mixed'];
+for(const profile of profiles)for(const mode of profile==='mixed'?[0,1,2]:[0]){
+ selectMode(mode);reset(false,false,true);const c=chase!;
+ // Avoid spending CPU on the canvas raster during intermediate non-rendered frames.
+ const draw=flightFx.draw.bind(flightFx);flightFx.draw=(()=>{}) as typeof flightFx.draw;
+ let capturedLegs=new Set<number>(),wantBoost=true,usedMissile=0,rolls=0;const split:Record<number,{gap:number,time:number}>= {};let peakGap=c.gap,earlyMin=c.gap,earlyLoss=0,earlyTicks=0,unlock=0;
+ for(let f=1;f<=6000&&state==='play';f++){
+  const dt=1/30;
+  pilot.axes.fill(0);pilot.buttons.forEach(v=>v.pressed=false);
+  if(profile==='boost-only')setting(0,true);
+  if(profile==='mixed'||profile==='rammer'||profile==='cannon-only'||profile==='ordinary'){
+   // Steer through every danger gate when practical. Prioritise the bay on final approach.
+   const distanceToGate=GATES[c.gateIndex]-c.distance;const next=gateLayout(c.gateIndex);
+   const chooseHot=(profile==='mixed'||profile==='rammer')&&(c.gateIndex%3!==1);
+   let target=c.ready?{x:0,y:7}:distanceToGate<205?(chooseHot?next.hot:next.safe):{x:0,y:6};
+   const bd=(BARRIERS[c.barrierIndex]??99999)-c.distance;
+   if(bd<205&&bd>=0&&(bd<distanceToGate||c.ready)){
+    const b=barrierLayout(c.barrierIndex,c.time+bd/Math.max(40,c.speed),mode);
+    target={x:profile==='rammer'&&c.barrierRams===0&&core.canRam(1)?-Math.sign(b.x)*10:b.x,y:6};
+   }
+   const hostile=shots.filter(s=>s.hostile&&s.obj.position.z<0&&s.obj.position.z>-33)
+    .sort((a,b)=>b.obj.position.z-a.obj.position.z)[0];
+   // Dodge approaching projectiles with timed rolls, without changing player state directly.
+   const imminent=hostile&&hostile.obj.position.clone().addScaledVector(hostile.v,Math.max(0,-hostile.obj.position.z/Math.max(1,hostile.v.z))).distanceTo(player.position)<3.1;
+   if((profile==='mixed'||profile==='rammer')&&(imminent||economy.armed&&missiles<=3)&&rollCooldown<=0&&roll===0&&f%3!==0){setting(5,true);rolls++;}
+   pilot.axes[0]=clamp((target.x-player.position.x)*.55,-1,1);
+   pilot.axes[1]=-clamp((target.y-player.position.y)*.6,-1,1);
+   const enemy=enemies.filter(e=>e.hp>0&&e.obj.position.z<-9).sort((a,b)=>a.obj.position.distanceTo(player.position)-b.obj.position.distanceTo(player.position))[0];
+   if(enemy){
+    const d=enemy.obj.position.clone().sub(player.position),z=Math.abs(d.z);
+    const a=limitAim(d.x*75/z,d.y*75/z);
+    pilot.axes[2]=a.x/12;pilot.axes[3]=-a.y/8;
+    if(Math.abs(a.x-d.x*75/z)<3&&Math.abs(a.y-d.y*75/z)<3){
+     setting(7,!core.hot);if((profile==='mixed'||profile==='rammer'||profile==='ordinary'&&f%60===0)&&missileCd<=0&&missiles>0&&(enemy.kind||boost<50||f%19===0)){setting(6,true);usedMissile++;}
+    }
+   }
+   if(boost<9)wantBoost=false;if(boost>37||core.active)wantBoost=true;
+   setting(0,profile!=='cannon-only'&&wantBoost);
+  }
+  const wasIntercept=c.intercept;tick(last+1000*dt);
+  peakGap=Math.max(peakGap,c.gap);
+  if(!c.intercept){earlyMin=Math.min(earlyMin,c.gap);earlyTicks++;if(c.closing<0)earlyLoss++;if(c.ready||c.tagged||c.gap<260)throw Error('Early intercept invariant violated');}
+  if(c.intercept&&!wasIntercept)unlock=c.time;
+  for(const n of [25,50,75,90])if(c.progress>=n/100&&!split[n])split[n]={gap:Math.round(c.gap),time:+c.time.toFixed(1)};
+  // Capture actual GL renders plus the canvas instrument layer (DOM labels are not in this fixture).
+  const gateCapture=c.leg===2&&!capturedLegs.has(6)&&GATES[c.gateIndex]-c.distance<105&&GATES[c.gateIndex]-c.distance>90;
+  const barrierCapture=!capturedLegs.has(7)&&c.barrierIndex===3&&BARRIERS[3]-c.distance<90&&BARRIERS[3]-c.distance>75;
+  if(captures&&profile==='mixed'&&mode===0&&(!capturedLegs.has(c.leg)&&c.distance>LEGS[c.leg].at+155||c.ready&&!capturedLegs.has(5)||gateCapture||barrierCapture)){
+   const k=c.ready?5:barrierCapture?7:gateCapture?6:c.leg;capturedLegs.add(k);
+   draw(dt,{training:false,core,rollCooldown,missileCd,boost,charge:economy.progress,missiles,capacity:maxMissiles,health:hp,boosting,rolling:roll>0,armed:economy.armed,rollReady:rollCooldown===0,plane:project(player.position),aim:project(aimPoint),clock,touch:false});
+   renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);lighting.draw(scene);saveFrame('flight-breakneck-'+k);
+  }
+ }
+ flightFx.draw=draw;
+ console.log('CHASE_RESULT '+JSON.stringify({profile,mode,state,result:c.result,time:+c.time.toFixed(1),gap:+c.gap.toFixed(1),distance:Math.round(c.distance),gates:c.gates,hot:c.hot,kills,hull:Math.round(hp),boost:Math.round(boost),peak:Math.round(c.peak),reloads:loopCount,rolls,usedMissile,drive:core.starts,rank:c.grade(c.tagged),split,unlock:+unlock.toFixed(1),peakGap:Math.round(peakGap),earlyMin:Math.round(earlyMin),earlyReceding:Math.round(100*earlyLoss/Math.max(1,earlyTicks)),barrierHits:c.barrierHits,barrierRams:c.barrierRams,barrierClears:c.barrierClears}));
+ if(state!=='end')throw Error('Chase did not terminate');
+ if(profile==='rammer'&&c.barrierRams===0)throw Error('Shield ram pilot did not smash a bulkhead');
+ if(profile==='mixed'&&!c.tagged)throw Error('Mixed pilot did not intercept on mode '+mode);
+ if(!['mixed','ordinary','rammer'].includes(profile)&&c.tagged)throw Error('Passive pilot intercepted');
+}
+pilot.buttons.forEach(b=>b.pressed=false);pilot.axes.fill(0);
+reset(false,true);if(chase||chaseArt.root.visible||!black||stage!==1)throw Error('Chase state leaked to Black Tide');
+reset(false,false,true);if(chase!.time||chase!.gates||chase!.distance||black||!chaseArt.root.visible)throw Error('Chase retry did not reset');
+console.log('CHASE RESET / THEATRE SWITCH OK');

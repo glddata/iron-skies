@@ -1,0 +1,8 @@
+setState('menu');player.visible=false;hangarFighter.visible=true;hangarFighter.rotation.set(0,0,0);hangarFighter.scale.setScalar(1);hangarFighter.position.set(0,10,-12);
+camera.fov=32;camera.position.set(2,5.2+10,-1.8);camera.lookAt(0,10.1,-12.4);camera.updateProjectionMatrix();camera.updateMatrixWorld();twilight.update(camera,routePalette);
+for(let i=0;i<90;i++){
+ const p=Math.min(1,Math.max(0,(i-27)/26));
+ idleLinkage.update(1/60,.12*p,.092*p,.62*p,p,i<28,2,p>.55);
+ animateSurfaces(hangarFighter,.62*p,.12*p,1/60);
+ if(i%6===0){lighting.draw(scene);saveFrame("move"+String(i).padStart(2,'0'))}
+}

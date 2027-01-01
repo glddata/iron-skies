@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {advanceTraining,trainingCanDamage} from '../src/tutorial.ts';
+test('tutorial waits for each actual action in sequence',()=>{let step='aim';for(const [event,next] of [['lock','cannon'],['cannon-kill','missile'],['missile-kill','boost'],['armed','roll'],['reloaded','route'],['gate','complete']]){step=advanceTraining(step,event);assert.equal(step,next);}});
+test('wrong actions cannot skip ahead',()=>{assert.equal(advanceTraining('aim','cannon-kill'),'aim');assert.equal(advanceTraining('missile','cannon-kill'),'missile');assert.equal(advanceTraining('roll','gate'),'roll');});
+test('only the requested weapon can destroy the training drone',()=>{assert.equal(trainingCanDamage('aim','cannon'),false);assert.equal(trainingCanDamage('cannon','cannon'),true);assert.equal(trainingCanDamage('cannon','missile'),false);assert.equal(trainingCanDamage('missile','cannon'),false);assert.equal(trainingCanDamage('missile','missile'),true);});

@@ -1,0 +1,11 @@
+reset(false);clearFork();stage=1;
+for(let i=1;i<=115;i++){
+ const dt=1/60;clock+=dt;
+ if(i===20)spawnEnemy(-4,9,-24,1);
+ if(i===22)hurt(enemies[0],1,'cannon');
+ if(i===30)hurt(enemies[0],8,'missile');
+ if(i===68)spawnEnemy(2,10,-55,2);
+ if(i===72)hurt(enemies[1],90,'missile');
+ hitFreeze=Math.max(0,hitFreeze-dt);if(hitFreeze===0)scenery(dt);visual(dt);
+ if([24,39,55,86,106].includes(i)){lighting.draw(scene);saveFrame('flight'+i);}
+}

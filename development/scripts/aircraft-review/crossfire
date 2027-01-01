@@ -1,0 +1,11 @@
+// Sector one with neutral inputs. Wait for all three rounds before returning.
+reset(false);clearFork();stage=1;
+for(let i=1;i<=540;i++){
+ if(i===469)keys.add('KeyE');
+ if(i===474)keys.delete('KeyE');
+ tick(last+1000/60);
+ if([306,411,465,480,519].includes(i)){
+  console.log(i,elapsed,bank.count,bank.hits,bank.released,shots.length);
+  lighting.draw(scene);saveFrame('flight'+i);
+ }
+}

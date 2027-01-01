@@ -1,0 +1,11 @@
+// Identical timed pilot inputs for the chase camera. No weapon or damage overrides.
+reset(false);clearFork();stage=1;
+for(let i=1;i<=196;i++){
+ if(i===34)keys.add('ShiftLeft');
+ if(i===78)keys.add('KeyD');
+ if(i===102){keys.delete('KeyD');keys.add('KeyS');}
+ if(i===129)keys.delete('KeyS');
+ if(i===163){keys.delete('ShiftLeft');keys.add('KeyC');}
+ tick(last+1000/60);
+ if([32,75,100,149,190].includes(i)){lighting.draw(scene);saveFrame('flight'+i);}
+}

@@ -1,0 +1,33 @@
+// Launch through the left gate and fire on each active gun until destroyed.
+// Also rerun from the right with all guns surviving to withdrawal.
+function verify(ok:boolean,msg:string){if(!ok)throw Error(msg)}
+for(const side of [-1,1]){
+ reset(false);player.position.set(9*side,9,0);
+ let launched=0,seen=0,bonus=0,nextShot=0;
+ const dt=1/60;
+ for(let i=0;i<6500;i++){
+  if(stage===1&&fork?.chosen===undefined&&fork)break;
+  if(stage===1&&side<0){
+   const gun=enemies.find(e=>e.battery!==undefined&&e.hp>0);
+   if(gun&&gun.age>.31&&elapsed>=nextShot){
+    launchWarhead(gun);launched++;nextShot=elapsed+.8;
+   }
+  }
+  // Isolate convoy behaviour from the player's ability to evade the escorts.
+  hp=100;
+  tick(last+1000/60);
+  if(stage===1){
+   verify(trainSide===side,'wrong rail');
+   seen=Math.max(seen,enemies.filter(e=>e.battery!==undefined).length);
+   if(convoy.destroyed===3&&bonus===0)bonus=score;
+   for(const e of enemies)if(e.battery!==undefined)verify(!convoy.down[e.battery],'gun returned after destruction');
+  }
+ }
+ console.log(side,seen,convoy.destroyed,bonus,elapsed,passIndex,escortIndex);
+ verify(stage===1&&fork&&fork.chosen===undefined,'gate missing');
+ verify(!convoy.body.visible,'train still in route');
+ if(side<0)verify(launched>=3&&convoy.destroyed===3&&bonus>=3000,'bonus failed');
+ else verify(seen===3&&!convoy.destroyed,'surviving guns failed');
+}
+reset(false);verify(convoy.destroyed===0&&convoy.guns.every(g=>!g.parent),'reset failed');
+console.log('arsenal OK');

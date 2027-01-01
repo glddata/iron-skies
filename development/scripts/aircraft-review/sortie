@@ -1,0 +1,17 @@
+// The first catch is now driven by pilot position and the ambush clear.
+reset(false);clearFork();stage=1;
+keys.add('Space');
+for(let i=1;i<=3600;i++){
+ if(bank.count===3||i%120===0)keys.add('KeyE');else keys.delete('KeyE');
+ if(i%80===0)keys.add('KeyF');else keys.delete('KeyF');
+ if(i%240===0)keys.add('ShiftLeft');
+ if(i%240===75)keys.delete('ShiftLeft');
+ tick(last+1000/60);
+ if(i%600===0)console.log(i,state,elapsed,player.position.y,hp,bank.count,bank.hits);
+ if(fork)break;
+}
+if(!fork||elapsed>55||!passIndex||!escortIndex||convoy.body.visible)throw Error('Encounter did not complete');
+console.log('fork',elapsed,passIndex,escortIndex);
+keys.clear();reset(false);
+if(bank.count||bank.hits||bank.captures||passIndex||escortIndex||pursuit.time)throw Error('Stale sortie');
+console.log('reset OK');

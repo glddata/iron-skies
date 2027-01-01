@@ -1,0 +1,12 @@
+// Controlled overflight of the first pressure vent, followed by a hot roll.
+reset(false);clearFork();stage=1;
+const vent=obstacles[0];
+player.position.set(vent.x+4.4,vent.top+1.1,0);
+core.drive=core.duration=8;keys.add('ShiftLeft');
+for(let i=1;i<=89;i++){
+ if(i===54)keys.add('KeyE');
+ tick(last+1000/60);
+ if([21,35,63].includes(i)){
+  lighting.draw(scene);saveFrame('flight'+i);
+ }
+}
