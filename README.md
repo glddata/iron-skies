@@ -38,9 +38,9 @@ To run or review locally:
 cd development
 npm ci
 npm run check
-node --test tests/*.test.mjs
+npm test
 npm run build
 npx vite
 ```
 
-The files in the repository root are the production build used by GitHub Pages. The development project matches V28. The private hosting configuration is intentionally excluded.
+The files in the repository root are the production build used by GitHub Pages. The root build is generated from the V28 development source. Three.js is emitted as a separate, content-hashed vendor chunk so gameplay updates can reuse a cached engine. Both JavaScript chunks are required on the first visit. The private hosting configuration is intentionally excluded.
