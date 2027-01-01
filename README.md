@@ -1,4 +1,4 @@
-# IRON SKIES · Dustfall and Black Tide
+# IRON SKIES · Dustfall, Black Tide and Breakneck
 
 **[▶ Play IRON SKIES in your browser](https://glddata.github.io/iron-skies/)**
 
@@ -21,6 +21,8 @@ On a phone, turn to landscape and use the on-screen controls. Gamepads are suppo
 
 **Pilot tip**. Fly close to incoming rounds to capture them. Roll with an enemy in your sights to return fire.
 
-**V26 Combat Flow**. Pick Arcade, Veteran or Ace in the hangar. New sorties include swarms, charging Lancers, artillery, Hunters, armoured Bulwarks and Suppressors. Break shield relays and dodge phased boss attacks. Overdrive lasts eight seconds. Both missions are available immediately.
+**V26 Combat Flow**. Pick Arcade, Veteran or Ace in the hangar. New sorties include swarms, charging Lancers, artillery, Hunters, armoured Bulwarks and Suppressors. Break shield relays and dodge phased boss attacks. Overdrive lasts eight seconds. All three missions are available immediately.
 
-Version 26. This repository contains the playable build with embedded audio. Requires a WebGL 2 browser.
+**02.5 / Breakneck (V28).** Keep a fleeing carrier on radar, using combat, overdrive and thrust gates. Thread moving bulkheads or ram them with a charged shield. Interception opens at 75% course progress; dodge defensive fire and enter the tracking ring before it escapes.
+
+Version 28. This repository contains the playable build and audio asset. Requires a WebGL 2 browser.
